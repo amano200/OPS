@@ -32,12 +32,14 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import base64,gzip,pathlib,re
+          import base64,gzip,pathlib,re,sys
+          sys.path.insert(0, 'scripts')
+          from sync_ops import APP_VERSION
           html=pathlib.Path('index.html').read_text(encoding='utf-8')
           blocks=re.findall(r"await gun\('([A-Za-z0-9+/=]+)'\)",html)
           assert len(blocks)==3, 'OPS gzip structure broken'
           app=gzip.decompress(base64.b64decode(blocks[2])).decode('utf-8')
-          assert "version:'3b.22'" in app, 'OPS 3b.22 version missing'
+          assert f"version:'{APP_VERSION}'" in app, f'OPS {APP_VERSION} version missing'
           assert "shortHumanEval(cached.ev,currentPuzzle?.side||'w')" in app, 'white score signs missing'
           assert "showPvContinuation(fen,r30" in app, 'Stockfish continuation missing'
           pathlib.Path('/tmp/ops-release-app.js').write_text(app,encoding='utf-8')
@@ -50,7 +52,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html service-worker.js
           if ! git diff --cached --quiet; then
-            git commit -m "OPS: Version 3b.22 dauerhaft synchronisiert"
+            git commit -m "OPS: aktuelle Version dauerhaft synchronisiert"
             git push origin HEAD:main
           else
             echo 'OPS ist bereits synchronisiert.'
@@ -63,6 +65,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
-      - name: Veröffentliche OPS 3b.22
+      - name: Veröffentliche aktuelle OPS-Version
         id: deployment
         uses: actions/deploy-pages@v4
