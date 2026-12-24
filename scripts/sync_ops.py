@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronise the gzip-embedded OPS 3b.22 PGN and install task import without replacing user data."""
+"""Synchronise the gzip-embedded OPS 3b.23 PGN and install task import without replacing user data."""
 import base64
 import gzip
 import json
@@ -54,7 +54,7 @@ e.respondWith((async()=>{
 '''
 
 
-APP_VERSION = '3b.22'
+APP_VERSION = '3b.23'
 
 def main():
     html = INDEX.read_text(encoding='utf-8')
